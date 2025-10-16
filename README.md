@@ -1,8 +1,8 @@
 # Code for variance-reduced ratio of means estimators using control variates
 This repository contains the Python code used for the simulations in the paper:
 
-> **Control variates for variance-reduced ratio of means estimators**  
-> Louison Bocquet--Nouaille, Jérôme Morio, Benjamin Bobbia - 2025  
+> [**Control variates for variance-reduced ratio of means estimators**](https://arxiv.org/abs/2510.13504)
+> [Louison Bocquet--Nouaille, Jérôme Morio, Benjamin Bobbia - 2025](https://arxiv.org/abs/2510.13504)
 
 
 ## Requirements
