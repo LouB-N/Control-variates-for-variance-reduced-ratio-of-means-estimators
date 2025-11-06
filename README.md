@@ -2,7 +2,9 @@
 This repository contains the Python code used for the simulations in the paper:
 
 > **Control variates for variance-reduced ratio of means estimators**  
+
 > Louison Bocquet--Nouaille, Jérôme Morio, Benjamin Bobbia - 2025  
+
 
 
 ## Requirements
@@ -11,6 +13,20 @@ Install dependencies with:
 ```bash
 pip install -r requirements.txt
 ```
+
+
+
+## Run code
+
+From the main folder, run simulation experiments with:
+```bash
+python -m src.experiment
+```
+or run the application on electromagnetic data with:
+```bash
+python -m src.applications.electromagnetic
+```
+
 
 
 ## Repository structure
@@ -26,6 +42,10 @@ The *src/optimize_covariance.py* file provides functions to find the covariance 
 The *src/plot.py* files provides the function to create boxplots, with the associated RVR values.
 
 The *src/variance_reduction.py* file provides the function to compute the possible variance reduction based on analytical formulas described in the appendices of the article.
+
+The *src/applications/data* folder stores the electromagnetic dataset used as application in the article.
+
+The *src/applications/aicraft.py* file provides the code to reproduce all figures on conditional value-at-risk estimation on the electromagnetic dataset.
 
 
 ## License

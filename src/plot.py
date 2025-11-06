@@ -41,7 +41,7 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
         rvr += [(var_mc_mc-np.var(val))/var_mc_mc]
     formatted_rvr = [f"{float(value_rvr) * 100:.2f}%" for value_rvr in rvr]
 
-    plt.figure(figsize=(9, 5) if include_CV_MC else (6, 5), dpi=300)
+    plt.figure(figsize=(9, 5) if include_CV_MC else (6, 5), dpi=1200)
     ax = sns.boxplot(x="Method", y="Value", data=results, medianprops=dict(color="black", linewidth=1))
     for patch in ax.patches:
         patch.set_facecolor("lightsteelblue")
