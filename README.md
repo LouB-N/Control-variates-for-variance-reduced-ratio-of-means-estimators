@@ -45,7 +45,7 @@ The *src/variance_reduction.py* file provides the function to compute the possib
 
 The *src/applications/data* folder stores the electromagnetic dataset used as application in the article.
 
-The *src/applications/aicraft.py* file provides the code to reproduce all figures on conditional value-at-risk estimation on the electromagnetic dataset.
+The *src/applications/electromagnetic.py* file provides the code to reproduce all figures on conditional value-at-risk estimation on the electromagnetic dataset.
 
 
 ## License
