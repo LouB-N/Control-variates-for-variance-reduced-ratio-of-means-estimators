@@ -5,6 +5,7 @@ This repository contains the Python code used for the simulations in the paper:
 
 > Louison Bocquet--Nouaille, Jérôme Morio, Benjamin Bobbia - 2025  
 
+> [https://arxiv.org/abs/2510.13504](https://arxiv.org/abs/2510.13504)
 
 
 ## Requirements

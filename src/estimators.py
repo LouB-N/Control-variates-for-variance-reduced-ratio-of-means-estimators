@@ -94,6 +94,11 @@ def CV_CV_estimator(A, C, B, E_B, D, E_D, coef="optimal", A_coef=None, C_coef=No
         alpha = cov_A_B / var_B
         beta = (cov_C_D - (1/MC_MC)*cov_A_D + (alpha/MC_MC)*cov_B_D) / var_D
     elif coef == "optimal":
+        # alert the user if |Corr(B,D)| is close to 1, as the optimal coefficients do not guarantee variance reduction with linearly correlated control variates
+        corr_B_D = cov_B_D / np.sqrt(var_B * var_D)
+        if abs(corr_B_D) > 0.99:
+            print(f"Warning: |corr(B, D)| is very high ({corr_B_D:.6f})")
+
         MC_MC = MC_MC_estimator(A,C)
         alpha = (var_D*cov_A_B - MC_MC*var_D*cov_B_C + MC_MC*cov_B_D*cov_C_D - cov_B_D*cov_A_D) / (var_B*var_D - cov_B_D**2)
         beta = ((1/MC_MC)*cov_B_D*cov_A_B - cov_B_D*cov_B_C + var_B*cov_C_D - (1/MC_MC)*var_B*cov_A_D) / (var_B*var_D - cov_B_D**2)
