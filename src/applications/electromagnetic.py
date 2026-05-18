@@ -3,140 +3,146 @@
 
 import pandas as pd
 import numpy as np
+import random
 import matplotlib.pyplot as plt
 from src.estimators import MC_MC_estimator, CV_CV_estimator
-from src.variance_reduction import variance_reduction_CV_CV
+from src.plot import plot
+from src.ellipse_condition import ellipse_condition
 from matplotlib.ticker import FuncFormatter
 
 def to_percent(y, _):
     return f"{100 * y:.0f}%"
 
-def variance_MC_MC(mean_A, mean_C, var_A, var_C, cov_A_C, n):
-    """
-    Computes the variance of the MC/MC estimator of the ratio R=E[A]/E[C].
-
-    Parameters
-    ----------
-    mean_A, mean_C : floats
-        Expectations of variables A and C.
-    var_A, var_C : floats
-        Variances of variables A and C.
-    cov_A_C : float
-        Covariance.
-    n : integer
-        Number of observations in the samples A, B, C and D.
-    """
-    R = mean_A / mean_C
-    return (var_A + (R**2)*var_C - 2*R*cov_A_C) / (n*(mean_C**2))
-
-def create_variables_superquantile(sample_HF, sample_LF, sample_LF_nm, quantile_order):
+def create_variables_superquantile(quantile_order, n):
     """
     Create variables A, B, C and D from dataset.
-    A : High-fidelity strut mass
-    B : Low-fidelity strut mass
-    C : High-fidelity total mass (strut+wing)
-    D : Low-fidelity total mass (strut+wing)
+    A : High-fidelity samples above quantile.
+    B : Low-fidelity samples above quantile.
+    C : High-fidelity indicator of being above the threshold.
+    D : Low-fidelity indicator of being above the threshold.
 
     Parameters
-    ----------
-    sample_HF : numpy array
-        Array of n HF values.
-    sample_LF : numpy array
-        Array of n LF values.  
-    sample_LF_nm : numpy array
-        Array of n+m LF values.      
+    ----------    
     quantile_order : float
         Order of quantile to compute.
+    n : integer
+        Number of coupled samples to consider (at random to bootstrap).
     """
+    indices = random.sample(range(n_tot), n) # choose between the first n_tot samples, the ones coupled.
+    sample_HF = dataset["HF"][indices]
+    sample_LF = dataset["LF"][indices]
+    sample_LF_nm = dataset["LF"]
+
     threshold_HF = np.quantile(sample_HF, quantile_order)
-    threshold_LF = np.quantile(sample_LF, quantile_order)
+    threshold_LF_B = np.quantile(sample_LF, quantile_order)
+    threshold_LF_D = np.quantile(sample_LF, quantile_order-0.05)
+
     A = np.where(sample_HF > threshold_HF, sample_HF, 0)
     C = np.where(sample_HF > threshold_HF, 1, 0)
-    B = np.where(sample_LF > threshold_LF, sample_LF, 0)
-    E_B = np.mean(np.where(sample_LF_nm > threshold_LF, sample_LF_nm, 0))
-    D = np.where(sample_LF > threshold_LF, 1, 0)
-    E_D = np.mean(np.where(sample_LF_nm > threshold_LF, 1, 0))
-    return A, B, C, D, E_B, E_D
+    B = np.where(sample_LF > threshold_LF_B, sample_LF, 0)
+    E_B = np.mean(np.where(sample_LF_nm > threshold_LF_B, sample_LF_nm, 0))
+    D = np.where(sample_LF > threshold_LF_D, 1, 0)
+    E_D = np.mean(np.where(sample_LF_nm > threshold_LF_D, 1, 0))
+    return A, C, B, E_B, D, E_D
 
 
 # importing dataset
 dataset = pd.read_csv("src/applications/data/electromagnetic_data.csv")
-n = 51 # coupled HF-LF samples
-m = 5000 # additional LF samples
-sample_HF_n, sample_LF_n, sample_LF_nm = dataset["HF"][:n].values, dataset["LF"][:n].values, dataset["LF"].values
+n_tot = 500 # total coupled HF-LF samples
+n = 50 # experiment on 50 coupled HF-LF samples
 
 # scatter plot
-plt.figure(figsize=(7,4), dpi=1200)
-plt.scatter(dataset["LF"][:n], dataset["HF"][:n])
-plt.xlabel("data BF")
+plt.figure(figsize=(6,3), dpi=1200)
+plt.scatter(dataset["LF"][:n_tot], dataset["HF"][:n_tot])
+plt.xlabel("data LF")
 plt.ylabel("data HF")
-plt.savefig("data_electromag.png", bbox_inches = 'tight')
+plt.savefig("data_electromag.eps", bbox_inches = 'tight')
 
 
 # compute superquantiles
-quantile_orders = np.arange(0.6, 1, 0.05)
-
+quantile_orders = [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
 rvr_classical, rvr_gordon, rvr_optimal = [], [], []
+mean_est_monte_carlo, mean_est_classical, mean_est_gordon, mean_est_opti = [], [], [], []
 for quantile_order in quantile_orders :
-    A, B, C, D, E_B, E_D = create_variables_superquantile(sample_HF_n, sample_LF_n, sample_LF_nm, quantile_order)
+    # covariance estimates on total dataset
+    A, C, B, mean_B, D, mean_D = create_variables_superquantile(quantile_order, n_tot)
+    mean_A = np.mean(A)
+    mean_C = np.mean(C)
+    data = np.vstack((A, B, C, D))
+    cov_matrix = np.cov(data, bias=False)
+    std_devs = np.sqrt(np.diag(cov_matrix))
+    corr_matrix = cov_matrix / np.outer(std_devs, std_devs)
+    # print("Covariance matrix:")
+    # print(cov_matrix)
+    # print("\nCorrelation matrix:")
+    # print(corr_matrix)
+    # print("\nMean vector")
+    # print(mean_A, mean_B, mean_C, mean_D)
 
-    mean_A, mean_C = np.mean(A), np.mean(C)
-    var_A = np.mean((A-np.mean(A))**2)
-    var_B = np.mean((B-E_B)**2)
-    var_C = np.mean((C-np.mean(C))**2)
-    var_D = np.mean((D-E_D)**2)
-    cov_A_B = np.mean((A-np.mean(A))*(B-E_B))
-    cov_B_C = np.mean((B-E_B)*(C-np.mean(C)))
-    cov_C_D = np.mean((C-np.mean(C))*(D-E_D))
-    cov_A_D = np.mean((A-np.mean(A))*(D-E_D))
-    cov_B_D = np.mean((B-E_B)*(D-E_D))
-    cov_A_C = np.mean((A-np.mean(A))*(C-np.mean(C)))
+    # estimations
+    est_monte_carlo = []
+    est_classical, alpha_classical, beta_classical = [], [], []
+    est_gordon, alpha_gordon, beta_gordon = [], [], []
+    est_opti, alpha_opti, beta_opti = [], [], []
+    for i in range(1000):
+        random.seed(i)
+        A, C, B, mean_B, D, mean_D = create_variables_superquantile(quantile_order, n)
+        # compute estimations and coefficients
+        est_mc_mc = MC_MC_estimator(A, C)
+        est_c, alpha_c, beta_c = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="classical")
+        est_g, alpha_g, beta_g = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="Gordon et al.")
+        est_o, alpha_o, beta_o = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="optimal")
+        # store results
+        est_monte_carlo.append(est_mc_mc)
+        est_classical.append(est_c); alpha_classical.append(alpha_c); beta_classical.append(beta_c)
+        est_gordon.append(est_g); alpha_gordon.append(alpha_g); beta_gordon.append(beta_g)
+        est_opti.append(est_o); alpha_opti.append(alpha_o); beta_opti.append(beta_o)
+    # store results
+    mean_est_monte_carlo.append(np.mean(est_monte_carlo))
+    mean_est_classical.append(np.mean(est_classical))
+    mean_est_gordon.append(np.mean(est_gordon))
+    mean_est_opti.append(np.mean(est_opti))
+    var_mc_mc = np.var(est_monte_carlo)
+    rvr_classical.append((var_mc_mc-np.var(est_classical))/var_mc_mc)
+    rvr_gordon.append((var_mc_mc-np.var(est_gordon))/var_mc_mc)
+    rvr_optimal.append((var_mc_mc-np.var(est_opti))/var_mc_mc)
 
-    var_mc = variance_MC_MC(mean_A, mean_C, var_A, var_C, cov_A_C, n)
+    # boxplot for one quantile order
+    # plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"electromag_sigma_{quantile_order}.eps")
 
-    red_var = -variance_reduction_CV_CV(mean_A, mean_C, var_B, var_D, cov_A_B, cov_A_D, cov_B_C, cov_B_D, cov_C_D, n, coef="classical")
-    rvr_classical += [(m/(n+m))*red_var/var_mc]
+    # Ellipse condition for one quantile order
+    ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
+                  mean_A, mean_C, cov_matrix[1, 1], cov_matrix[3, 3], cov_matrix[0, 1], cov_matrix[0, 3], cov_matrix[1, 2], cov_matrix[1, 3], cov_matrix[2, 3],
+                  save_as=f"ellipse_electromag_sigma_{quantile_order}.eps", est=True)
 
-    red_var = -variance_reduction_CV_CV(mean_A, mean_C, var_B, var_D, cov_A_B, cov_A_D, cov_B_C, cov_B_D, cov_C_D, n, coef="Gordon et al.")
-    rvr_gordon += [(m/(n+m))*red_var/var_mc]
 
-    red_var = -variance_reduction_CV_CV(mean_A, mean_C, var_B, var_D, cov_A_B, cov_A_D, cov_B_C, cov_B_D, cov_C_D, n, coef="optimal")
-    rvr_optimal += [(m/(n+m))*red_var/var_mc]
+myblue   = (53/255, 107/255, 189/255)
+mygreen  = (47/255, 122/255, 50/255)
+mypurple = (120/255, 80/255, 200/255)
+myorange = (196/255, 67/255, 18/255)
 
 # plot RVR
 plt.figure(figsize=(5,4), dpi=1200)
-plt.scatter(quantile_orders, rvr_classical, label="classical coefficients", color="#1f77b4")
-plt.plot(quantile_orders, rvr_classical, color="#1f77b4")
-plt.scatter(quantile_orders, rvr_gordon, label="Gordon et al. coefficients", color="green")
-plt.plot(quantile_orders, rvr_gordon, color="green")
-plt.scatter(quantile_orders, rvr_optimal, label="optimal coefficients", color="red")
-plt.plot(quantile_orders, rvr_optimal, color="red")
-plt.axhline(y=0, color='black', linestyle='--', linewidth=1)
-plt.xlabel(r"$\alpha$")
-plt.ylabel("estimated RVR")
+plt.plot(quantile_orders, rvr_classical, color=myblue, label=r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_c, \beta_c)$", linestyle='solid', marker='D')
+plt.plot(quantile_orders, rvr_gordon, color=mygreen, label=r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_g, \beta_g)$", linestyle='dotted', marker='s')
+plt.plot(quantile_orders, rvr_optimal, color=myorange, label=r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_o, \beta_o)$", linestyle='dashed', marker='o')
+plt.axhline(y=0, color='grey', linestyle=(0, (1,10)), linewidth=1)
+plt.xlabel(r"$\sigma$")
+plt.ylabel("RVR")
 plt.gca().yaxis.set_major_formatter(FuncFormatter(to_percent))
-plt.legend(loc="lower left")
-plt.savefig("electromag_RVR.png", bbox_inches = 'tight')
+plt.legend(loc="upper left")
+plt.savefig("electromag_RVR.eps", bbox_inches = 'tight')
+
+for sigma, rvr in zip(quantile_orders, rvr_optimal):
+    print(f"RVR with optimal coefficients, sigma={sigma}, RVR={rvr}")
 
 # plot cVaR estimates
-est_monte_carlo, est_classical, est_gordon, est_opti = [], [], [], []
-for quantile_order in quantile_orders :
-    A, B, C, D, E_B, E_D = create_variables_superquantile(sample_HF_n, sample_LF_n, sample_LF_nm, quantile_order)
-    est_monte_carlo += [np.mean(A)/np.mean(C)]
-    est_classical += [CV_CV_estimator(A, C, B, E_B, D, E_D, coef="classical")]
-    est_gordon += [CV_CV_estimator(A, C, B, E_B, D, E_D, coef="Gordon et al.")]
-    est_opti += [CV_CV_estimator(A, C, B, E_B, D, E_D, coef="optimal")]
-
 plt.figure(figsize=(5,4))
-plt.scatter(quantile_orders, est_monte_carlo, label="Monte Carlo", color="black")
-plt.plot(quantile_orders, est_monte_carlo, color="black")
-plt.scatter(quantile_orders, est_classical, label="Control variates\nclassical coefficients", color="#1f77b4")
-plt.plot(quantile_orders, est_classical, color="#1f77b4")
-plt.scatter(quantile_orders, est_gordon, label="Control variates\nGordon et al. coefficients", color="green")
-plt.plot(quantile_orders, est_gordon, color="green")
-plt.scatter(quantile_orders, est_opti, label="Control variates\noptimal coefficients", color="red")
-plt.plot(quantile_orders, est_opti, color="red")
+plt.plot(quantile_orders, mean_est_monte_carlo, color="black", label=r"$\widehat{R}_{\frac{MC}{MC}}$", linestyle='dashdot', marker='P')
+plt.plot(quantile_orders, mean_est_classical, color=myblue, label=r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_c, \beta_c)$", linestyle='solid', marker='D')
+plt.plot(quantile_orders, mean_est_gordon, color=mygreen, label=r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_g, \beta_g)$", linestyle='dotted', marker='s')
+plt.plot(quantile_orders, mean_est_opti, color=myorange, label=r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_o, \beta_o)$", linestyle='dashed', marker='o')
 plt.legend(loc="upper left")
-plt.xlabel(r"$\alpha$")
+plt.xlabel(r"$\sigma$")
 plt.ylabel("estimated cVaR")
-plt.savefig("electromag_estimates.png", bbox_inches = 'tight')
+plt.savefig("electromag_estimates.eps", bbox_inches = 'tight')

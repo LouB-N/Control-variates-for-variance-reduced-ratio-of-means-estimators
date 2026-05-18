@@ -1,22 +1,24 @@
 import numpy as np
+import openturns as ot
 import random
 from src.create_variables import create_variables
 from src.optimize_covariance import optimize_covariance
-from src.estimators import CV_MC_estimator, CV_CV_estimator
+from src.estimators import MC_MC_estimator, CV_MC_estimator, CV_CV_estimator
 from src.plot import plot
+from src.ellipse_condition import ellipse_condition
 
-n = 10
+n = 100
 mean_A, mean_B, mean_C, mean_D = 50, 20, 10, 100 # corr(B,D) neq 1
-var_A, var_B, var_C, var_D = 1, 1, 1, 1 # so that covariances=correlations, simplifies sthe study
+var_A, var_B, var_C, var_D = 1, 1, 1, 1 # so that covariances=correlations, simplifies the study
 
 
 ### Worst-case scenario for Gordon et al. coefficients
-# experiment = "worst_scenario_gordon"
+experiment = "worst_scenario_gordon"
 # cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = optimize_covariance(mean_A, mean_B, mean_C, mean_D,
 #                                                                            var_A, var_B, var_C, var_D,
 #                                                                            n=100, best=False, coef="Gordon et al.")
 # rounded values with correctly defined covariance matrix
-# cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = -0.99, 0.99, -0.02, -0.99, 0.02, -0.01
+cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = 0.99, 0.99, 0.01, 0.99, 0.01, 0.01
 
 
 ### Best case scenario for optimal coefficients
@@ -25,44 +27,65 @@ var_A, var_B, var_C, var_D = 1, 1, 1, 1 # so that covariances=correlations, simp
 #                                                                            var_A, var_B, var_C, var_D,
 #                                                                            n=100, best=True, coef="optimal")
 # rounded values with correctly defined covariance matrix
-# cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = 0.27, -0.99, 0.95, -0.29, -0.02, -0.95
+# cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = 0.17, -0.99, 0.94, -0.17, -0.14, -0.95
 
 
 ### Best case scenario for Gordon et al. coefficients
-experiment = "best_scenario_gordon"
+# experiment = "best_scenario_gordon"
 # cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = optimize_covariance(mean_A, mean_B, mean_C, mean_D,
 #                                                                            var_A, var_B, var_C, var_D,
 #                                                                            n=10, best=True, coef="Gordon et al.")
 # rounded values with correctly defined covariance matrix
-cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = -0.58, -0.99, 0.99, 0.57, -0.49, -0.99
+# cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = -0.71, -0.99, -0.98, 0.67, 0.61, 0.99
 
 
 A, B, C, D = create_variables(mean_A, mean_B, mean_C, mean_D,
-                     var_A, var_B, var_C, var_D,
-                     cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D,
-                     n)
+                              var_A, var_B, var_C, var_D,
+                              cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D,
+                              n)
 
 est_monte_carlo = []
-est_cv_mc_classical = []
-est_cv_mc_opti = []
-est_classical = []
-est_gordon = []
-est_opti = []
+est_cv_mc_classical, alpha_cv_mc_classical = [], []
+est_cv_mc_opti, alpha_cv_mc_opti = [], []
+est_classical, alpha_classical, beta_classical = [], [], []
+est_gordon, alpha_gordon, beta_gordon = [], [], []
+est_opti, alpha_opti, beta_opti = [], [], []
 for i in range(10000):
-    random.seed(i)
+    random.seed(i); ot.RandomGenerator.SetSeed(i); np.random.seed(i) # set random seeds
     A, B, C, D = create_variables(mean_A, mean_B, mean_C, mean_D,
                                   var_A, var_B, var_C, var_D,
                                   cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D,
                                   n)
-    est_monte_carlo += [np.mean(A)/np.mean(C)]
-    est_cv_mc_classical += [CV_MC_estimator(A, C, B, mean_B, coef="classical")]
-    est_cv_mc_opti += [CV_MC_estimator(A, C, B, mean_B, coef="optimal")]
-    est_classical += [CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="classical")]
-    est_gordon += [CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="Gordon et al.")]
-    est_opti += [CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="optimal")]
+    # compute estimations and coefficients
+    est_mc_mc = MC_MC_estimator(A, C)
+    est_cv_mc_c, alpha_cv_mc_c = CV_MC_estimator(A, C, B, mean_B, coef="classical")
+    est_cv_mc_o, alpha_cv_mc_o = CV_MC_estimator(A, C, B, mean_B, coef="optimal")
+    est_c, alpha_c, beta_c = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="classical")
+    est_g, alpha_g, beta_g = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="Gordon et al.")
+    est_o, alpha_o, beta_o = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="optimal")
+    # store results
+    est_monte_carlo.append(est_mc_mc)
+    est_cv_mc_classical.append(est_cv_mc_c); alpha_cv_mc_classical.append(alpha_cv_mc_c)
+    est_cv_mc_opti.append(est_cv_mc_o); alpha_cv_mc_opti.append(alpha_cv_mc_o)
+    est_classical.append(est_c); alpha_classical.append(alpha_c); beta_classical.append(beta_c)
+    est_gordon.append(est_g); alpha_gordon.append(alpha_g); beta_gordon.append(beta_g)
+    est_opti.append(est_o); alpha_opti.append(alpha_o); beta_opti.append(beta_o)
 
-
+# plots
 plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, include_CV_MC=False,
-     save_as=experiment+f"_n={n}.png")
+     save_as=experiment+f"_n_{n}.eps")
 plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, est_cv_mc_classical, est_cv_mc_opti, include_CV_MC=True,
-     save_as=experiment+f"_n={n}_cv_mc.png")
+     save_as=experiment+f"_n_{n}_cv_mc.eps")
+
+
+# Relative Approximation Error
+var_approx = (1 / (n * mean_C**2)) * (var_A + (mean_A/mean_C)**2 * var_C - 2 * (mean_A/mean_C) * cov_A_C) # Delta Method approximation
+var_empirical = np.var(est_monte_carlo) # Empirical variance
+rel_error = np.abs(var_empirical - var_approx) / var_empirical 
+print(f"Relative Approximation Error on the variance of the MC/MC estimator: {rel_error*100:.4}%")
+
+
+# Ellipse condition
+ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
+                  mean_A, mean_C, var_B, var_D, cov_A_B, cov_A_D, cov_B_C, cov_B_D, cov_C_D,
+                  save_as="ellipse_"+experiment+f"_n_{n}.eps")

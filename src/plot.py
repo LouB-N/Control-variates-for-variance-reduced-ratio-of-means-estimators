@@ -22,10 +22,11 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
         Path to save the plot.
     """
     if include_CV_MC:
-        method_names =["MC/MC", "CV/MC\n(classical)", "CV/MC\n(optimal)", "CV/CV\n(classical)", "CV/CV\n(Gordon et al.)", "CV/CV\n(optimal)"]
+        method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{MC}}(\alpha_c)$", r"$\widehat{R}_{\frac{CV}{MC}}(\alpha_o)$",
+                       r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_c, \beta_c)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_g, \beta_g)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_o, \beta_o)$"]
         values = [est_monte_carlo, est_cv_mc_classical, est_cv_mc_opti, est_classical, est_gordon, est_opti]
     else:
-        method_names =["MC/MC", "CV/CV\n(classical)", "CV/CV\n(Gordon et al.)", "CV/CV\n(optimal)"]
+        method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_c, \beta_c)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_g, \beta_g)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_o, \beta_o)$"]
         values = [est_monte_carlo, est_classical, est_gordon, est_opti]
 
     # Create result array
@@ -46,11 +47,16 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
     for patch in ax.patches:
         patch.set_facecolor("lightsteelblue")
     plt.axhline(y=mean_A/mean_C, color='firebrick', linestyle='--', label='Reference value')
-    custom_labels = ["MC/MC"] + [f"{name}\n(RVR={rvr})" for name, rvr in zip(method_names[1:], formatted_rvr)]
-    plt.xticks(ticks=range(len(custom_labels)), labels=custom_labels)
+
+    ax.set_xticks(np.array(range(len(method_names)))+0.001,  minor=True)
+    plt.xticks(ticks=np.array(range(len(method_names)))+0.001, labels=method_names, fontsize=14, minor=True)
+    custom_labels = [f"RVR={rvr}" for rvr in formatted_rvr]
+    ax.tick_params(axis='x', pad=30)
+    ax.set_xticks(range(len(method_names))[1:])
+    plt.xticks(ticks=range(len(method_names))[1:], labels=custom_labels, fontsize=10)
+
     plt.xlabel("")
     plt.ylabel("estimations")
     handles, labels = ax.get_legend_handles_labels()
-    plt.legend(handles, labels, loc='lower left', bbox_to_anchor=(-0.1, -0.15), borderaxespad=0)
+    plt.legend(handles, labels, loc='upper right')
     plt.savefig(save_as, bbox_inches = 'tight')
-    plt.show()
