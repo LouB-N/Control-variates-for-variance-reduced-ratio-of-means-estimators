@@ -34,7 +34,7 @@ cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = 0.99, 0.99, 0.01, 0.99, 0
 # experiment = "best_scenario_gordon"
 # cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = optimize_covariance(mean_A, mean_B, mean_C, mean_D,
 #                                                                            var_A, var_B, var_C, var_D,
-#                                                                            n=10, best=True, coef="Gordon et al.")
+#                                                                            n=100, best=True, coef="Gordon et al.")
 # rounded values with correctly defined covariance matrix
 # cov_A_B, cov_A_C, cov_A_D, cov_B_C, cov_B_D, cov_C_D = -0.71, -0.99, -0.98, 0.67, 0.61, 0.99
 
@@ -50,6 +50,7 @@ est_cv_mc_opti, alpha_cv_mc_opti = [], []
 est_classical, alpha_classical, beta_classical = [], [], []
 est_gordon, alpha_gordon, beta_gordon = [], [], []
 est_opti, alpha_opti, beta_opti = [], [], []
+var_approx = []
 for i in range(10000):
     random.seed(i); ot.RandomGenerator.SetSeed(i); np.random.seed(i) # set random seeds
     A, B, C, D = create_variables(mean_A, mean_B, mean_C, mean_D,
@@ -70,6 +71,14 @@ for i in range(10000):
     est_classical.append(est_c); alpha_classical.append(alpha_c); beta_classical.append(beta_c)
     est_gordon.append(est_g); alpha_gordon.append(alpha_g); beta_gordon.append(beta_g)
     est_opti.append(est_o); alpha_opti.append(alpha_o); beta_opti.append(beta_o)
+    # estimate variance MC/MC (Delta method approximation) and store result
+    mean_A_est = np.mean(A)
+    mean_C_est = np.mean(C)
+    var_A_est = np.mean((A-mean_A_est)**2)
+    var_C_est = np.mean((C-mean_C_est)**2)
+    cov_A_C_est = np.mean((A-mean_A_est)*(C-mean_C_est))
+    var_approx.append((1 / (n * mean_C_est**2)) * (var_A_est + (mean_A_est/mean_C_est)**2 * var_C_est - 2 * (mean_A_est/mean_C_est) * cov_A_C_est))
+
 
 # plots
 plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, include_CV_MC=False,
@@ -79,9 +88,9 @@ plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, est_c
 
 
 # Relative Approximation Error
-var_approx = (1 / (n * mean_C**2)) * (var_A + (mean_A/mean_C)**2 * var_C - 2 * (mean_A/mean_C) * cov_A_C) # Delta Method approximation
+var_approx = np.mean(var_approx) # Average approximation
 var_empirical = np.var(est_monte_carlo) # Empirical variance
-rel_error = np.abs(var_empirical - var_approx) / var_empirical 
+rel_error = np.abs(var_empirical - np.mean(var_approx)) / var_empirical 
 print(f"Relative Approximation Error on the variance of the MC/MC estimator: {rel_error*100:.4}%")
 
 

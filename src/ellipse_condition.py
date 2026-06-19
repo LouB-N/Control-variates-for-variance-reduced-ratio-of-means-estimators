@@ -46,12 +46,12 @@ def ellipse_condition(alpha_hat_c, beta_hat_c, alpha_hat_g, beta_hat_g, alpha_ha
     else:
         label_ellipse = 'Empirical variance reduction zone'
         label_coefs = 'Empirical optimal coefficients'        
-    fig, ax = plt.subplots(figsize=(5, 5))
+    fig, ax = plt.subplots(figsize=(5, 4))
     ell = Ellipse(xy=x_o, width=width, height=height, angle=angle, edgecolor='navy', lw=2, facecolor='lightsteelblue', label=label_ellipse)
     ax.add_patch(ell)
     ax.scatter(*x_o, color='firebrick', marker='*', s=50, label=label_coefs)
-    ax.scatter(alpha_hat_c, R*beta_hat_c, marker='P', edgecolors='black', facecolors='none', s=100, label='Mean estimated classical coefficients')
-    ax.scatter(alpha_hat_g, R*beta_hat_g, marker='s', edgecolors='black', facecolors='none', s=100, label='Mean estimated Gordon et al. coefficients')
-    ax.scatter(alpha_hat_o, R*beta_hat_o, marker='o', edgecolors='black', facecolors='none', s=100, label='Mean estimated optimal coefficients')        
-    ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+    ax.scatter(alpha_hat_c, R*beta_hat_c, marker='P', edgecolors='black', facecolors='none', s=100, label=r'Mean $(\widehat{\alpha_c}, \widehat{\beta_c})$')
+    ax.scatter(alpha_hat_g, R*beta_hat_g, marker='s', edgecolors='black', facecolors='none', s=100, label=r'Mean $(\widehat{\alpha_g}, \widehat{\beta_g})$')
+    ax.scatter(alpha_hat_o, R*beta_hat_o, marker='o', edgecolors='black', facecolors='none', s=100, label=r'Mean $(\widehat{\alpha_o}, \widehat{\beta_o})$')        
+    ax.legend(loc='upper center',bbox_to_anchor=(0.5,-0.1))
     plt.savefig(save_as, bbox_inches = 'tight')

@@ -53,32 +53,32 @@ print("\nMean vector")
 print(mean_A, mean_B, mean_C, mean_D)
 
 # estimations 
-for n in [200, 500]:
-    est_monte_carlo = []
-    est_classical, alpha_classical, beta_classical = [], [], []
-    est_gordon, alpha_gordon, beta_gordon = [], [], []
-    est_opti, alpha_opti, beta_opti = [], [], []
-    for i in range(1000):
-        random.seed(i)
-        A, C, B, mean_B, D, mean_D = create_variable_strut_tot(n)
-        # compute estimations and coefficients
-        est_mc_mc = MC_MC_estimator(A, C)
-        est_c, alpha_c, beta_c = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="classical")
-        est_g, alpha_g, beta_g = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="Gordon et al.")
-        est_o, alpha_o, beta_o = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="optimal")
-        # store results
-        est_monte_carlo.append(est_mc_mc)
-        est_classical.append(est_c); alpha_classical.append(alpha_c); beta_classical.append(beta_c)
-        est_gordon.append(est_g); alpha_gordon.append(alpha_g); beta_gordon.append(beta_g)
-        est_opti.append(est_o); alpha_opti.append(alpha_o); beta_opti.append(beta_o)
+n = 200
+est_monte_carlo = []
+est_classical, alpha_classical, beta_classical = [], [], []
+est_gordon, alpha_gordon, beta_gordon = [], [], []
+est_opti, alpha_opti, beta_opti = [], [], []
+for i in range(1000):
+    random.seed(i)
+    A, C, B, mean_B, D, mean_D = create_variable_strut_tot(n)
+    # compute estimations and coefficients
+    est_mc_mc = MC_MC_estimator(A, C)
+    est_c, alpha_c, beta_c = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="classical")
+    est_g, alpha_g, beta_g = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="Gordon et al.")
+    est_o, alpha_o, beta_o = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="optimal")
+    # store results
+    est_monte_carlo.append(est_mc_mc)
+    est_classical.append(est_c); alpha_classical.append(alpha_c); beta_classical.append(beta_c)
+    est_gordon.append(est_g); alpha_gordon.append(alpha_g); beta_gordon.append(beta_g)
+    est_opti.append(est_o); alpha_opti.append(alpha_o); beta_opti.append(beta_o)
 
-    # to plot
-    plot(np.mean(dataset["strut mass HF"]), np.mean(dataset["total mass HF"]), est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"aircraft_n_{n}.eps")
+# to plot
+plot(np.mean(dataset["strut mass HF"]), np.mean(dataset["total mass HF"]), est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"aircraft_n_{n}.eps", approximate=True)
 
-    # Ellipse condition
-    ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
-                  mean_A, mean_C, cov_matrix[1, 1], cov_matrix[3, 3], cov_matrix[0, 1], cov_matrix[0, 3], cov_matrix[1, 2], cov_matrix[1, 3], cov_matrix[2, 3],
-                  save_as=f"ellipse_aircraft_n_{n}.eps", est=True)
+# Ellipse condition
+ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
+                mean_A, mean_C, cov_matrix[1, 1], cov_matrix[3, 3], cov_matrix[0, 1], cov_matrix[0, 3], cov_matrix[1, 2], cov_matrix[1, 3], cov_matrix[2, 3],
+                save_as=f"ellipse_aircraft_n_{n}.eps", est=True)
 
 
 # scatter plots

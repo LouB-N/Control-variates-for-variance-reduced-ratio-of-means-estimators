@@ -4,7 +4,7 @@ import seaborn as sns
 
 def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
          est_cv_mc_classical=None, est_cv_mc_opti=None, include_CV_MC=False,
-         save_as=None):
+         save_as=None, approximate=False):
     """
     Plots results with boxplots and Relative Variance Reduction (RVR) values.
 
@@ -20,13 +20,24 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
         Include CV/MC method results or not in the plot.
     save_as : string
         Path to save the plot.
+    approximate : boolean
+        Whether the Approximate Control Variates or (exact) Control Variates estimator is used, to adapt the legend.
     """
     if include_CV_MC:
-        method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{MC}}(\alpha_c)$", r"$\widehat{R}_{\frac{CV}{MC}}(\alpha_o)$",
-                       r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_c, \beta_c)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_g, \beta_g)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_o, \beta_o)$"]
+        if not approximate:
+            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{MC}}(\widehat{\alpha_c})$", r"$\widehat{R}_{\frac{CV}{MC}}(\widehat{\alpha_o})$",
+                       r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
+        else:
+            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{ACV}{MC}}(\widehat{\alpha_c})$", r"$\widehat{R}_{\frac{ACV}{MC}}(\widehat{\alpha_o})$",
+                       r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
+        
         values = [est_monte_carlo, est_cv_mc_classical, est_cv_mc_opti, est_classical, est_gordon, est_opti]
     else:
-        method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_c, \beta_c)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_g, \beta_g)$", r"$\widehat{R}_{\frac{CV}{CV}}(\alpha_o, \beta_o)$"]
+        if not approximate:
+            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
+        else:
+            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
+        
         values = [est_monte_carlo, est_classical, est_gordon, est_opti]
 
     # Create result array
@@ -40,16 +51,16 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
     rvr = []
     for val in values[1:]:
         rvr += [(var_mc_mc-np.var(val))/var_mc_mc]
-    formatted_rvr = [f"{float(value_rvr) * 100:.2f}%" for value_rvr in rvr]
+    formatted_rvr = [f"{float(value_rvr) * 100:.1f}%" for value_rvr in rvr]
 
-    plt.figure(figsize=(9, 5) if include_CV_MC else (6, 5), dpi=1200)
+    plt.figure(figsize=(5, 7) if include_CV_MC else (5, 6), dpi=1200)
     ax = sns.boxplot(x="Method", y="Value", data=results, medianprops=dict(color="black", linewidth=1))
     for patch in ax.patches:
         patch.set_facecolor("lightsteelblue")
     plt.axhline(y=mean_A/mean_C, color='firebrick', linestyle='--', label='Reference value')
 
     ax.set_xticks(np.array(range(len(method_names)))+0.001,  minor=True)
-    plt.xticks(ticks=np.array(range(len(method_names)))+0.001, labels=method_names, fontsize=14, minor=True)
+    plt.xticks(ticks=np.array(range(len(method_names)))+0.001, labels=method_names, fontsize=13, minor=True)
     custom_labels = [f"RVR={rvr}" for rvr in formatted_rvr]
     ax.tick_params(axis='x', pad=30)
     ax.set_xticks(range(len(method_names))[1:])
