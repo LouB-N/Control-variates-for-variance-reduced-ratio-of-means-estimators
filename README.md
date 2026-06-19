@@ -10,6 +10,8 @@ This repository contains the Python code used for the simulations in the paper:
 
 ## Requirements
 
+> **Note:** This project was developed and tested using **Python 3.12.7**.
+
 Install dependencies with:
 ```bash
 pip install -r requirements.txt
@@ -36,17 +38,17 @@ The *src/create_variables.py* file provides the function to create four-dimensio
 
 The *src/estimators.py* file provides the functions to compute the CV/MC and CV/CV estimators, with different choices of parameters including the optimal ones presented in the article.
 
+The *src/ellipse_condition.py* file provides the function to plot the ellipse condition presented in Theorem 1 of the article.
+
 The *src/experiment.py* file provides the code to run experiments presented in the article and reproduce figures.
 
 The *src/optimize_covariance.py* file provides functions to find the covariance values yielding minimal or maximal variance reduction, with Gaussian variables.
 
 The *src/plot.py* files provides the function to create boxplots, with the associated RVR values.
 
-The *src/variance_reduction.py* file provides the function to compute the possible variance reduction based on analytical formulas described in the appendices of the article.
+The *src/applications/data* folder stores the aircraft design and electromagnetic dataset used as application in the article.
 
-The *src/applications/data* folder stores the electromagnetic dataset used as application in the article.
-
-The *src/applications/electromagnetic.py* file provides the code to reproduce all figures on conditional value-at-risk estimation on the electromagnetic dataset.
+The *src/applications/electromagnetic.py* file provides the code to reproduce all figures for strut mass fraction on the aircraft design dataset, and for conditional value-at-risk (CVaR) estimation on the electromagnetic dataset.
 
 
 ## License
