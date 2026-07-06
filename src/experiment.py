@@ -7,7 +7,7 @@ from src.estimators import MC_MC_estimator, CV_MC_estimator, CV_CV_estimator
 from src.plot import plot
 from src.ellipse_condition import ellipse_condition
 
-n = 100
+n = 10
 mean_A, mean_B, mean_C, mean_D = 50, 20, 10, 100 # corr(B,D) neq 1
 var_A, var_B, var_C, var_D = 1, 1, 1, 1 # so that covariances=correlations, simplifies the study
 
@@ -45,7 +45,6 @@ A, B, C, D = create_variables(mean_A, mean_B, mean_C, mean_D,
                               n)
 
 est_monte_carlo = []
-est_cv_mc_classical, alpha_cv_mc_classical = [], []
 est_cv_mc_opti, alpha_cv_mc_opti = [], []
 est_classical, alpha_classical, beta_classical = [], [], []
 est_gordon, alpha_gordon, beta_gordon = [], [], []
@@ -59,14 +58,12 @@ for i in range(10000):
                                   n)
     # compute estimations and coefficients
     est_mc_mc = MC_MC_estimator(A, C)
-    est_cv_mc_c, alpha_cv_mc_c = CV_MC_estimator(A, C, B, mean_B, coef="classical")
     est_cv_mc_o, alpha_cv_mc_o = CV_MC_estimator(A, C, B, mean_B, coef="optimal")
     est_c, alpha_c, beta_c = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="classical")
     est_g, alpha_g, beta_g = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="Gordon et al.")
     est_o, alpha_o, beta_o = CV_CV_estimator(A, C, B, mean_B, D, mean_D, coef="optimal")
     # store results
     est_monte_carlo.append(est_mc_mc)
-    est_cv_mc_classical.append(est_cv_mc_c); alpha_cv_mc_classical.append(alpha_cv_mc_c)
     est_cv_mc_opti.append(est_cv_mc_o); alpha_cv_mc_opti.append(alpha_cv_mc_o)
     est_classical.append(est_c); alpha_classical.append(alpha_c); beta_classical.append(beta_c)
     est_gordon.append(est_g); alpha_gordon.append(alpha_g); beta_gordon.append(beta_g)
@@ -83,7 +80,7 @@ for i in range(10000):
 # plots
 plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, include_CV_MC=False,
      save_as=experiment+f"_n_{n}.eps")
-plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, est_cv_mc_classical, est_cv_mc_opti, include_CV_MC=True,
+plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, est_cv_mc_opti, include_CV_MC=True,
      save_as=experiment+f"_n_{n}_cv_mc.eps")
 
 

@@ -2,9 +2,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 
+
 def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
-         est_cv_mc_classical=None, est_cv_mc_opti=None, include_CV_MC=False,
-         save_as=None, approximate=False):
+         est_cv_mc_opti=None, include_CV_MC=False, save_as=None, approximate=False):
     """
     Plots results with boxplots and Relative Variance Reduction (RVR) values.
 
@@ -14,8 +14,8 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
         Expectations of variables A and C, to plot the reference value of the ratio.
     est_monte_carlo, est_classical, est_gordon, est_opti : numpy arrays
         Estimations with MC/MC and CV/CV method with different coefficients (classical, Gordon et al., optimal).
-    est_cv_mc_classical, est_cv_mc_optimal : numpy arrays, optional
-        Estimations with CV/MC method with different coefficients (classical, optimal).
+    est_cv_mc_optimal : numpy array, optional
+        Estimations with CV/MC method with optimal coefficient.
     include_CV_MC : boolean, default=False
         Include CV/MC method results or not in the plot.
     save_as : string
@@ -25,13 +25,13 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
     """
     if include_CV_MC:
         if not approximate:
-            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{MC}}(\widehat{\alpha_c})$", r"$\widehat{R}_{\frac{CV}{MC}}(\widehat{\alpha_o})$",
+            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{MC}}(\widehat{\alpha_o'})$",
                        r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
         else:
-            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{ACV}{MC}}(\widehat{\alpha_c})$", r"$\widehat{R}_{\frac{ACV}{MC}}(\widehat{\alpha_o})$",
+            method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{ACV}{MC}}(\widehat{\alpha_o'})$",
                        r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{ACV}{ACV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
         
-        values = [est_monte_carlo, est_cv_mc_classical, est_cv_mc_opti, est_classical, est_gordon, est_opti]
+        values = [est_monte_carlo, est_cv_mc_opti, est_classical, est_gordon, est_opti]
     else:
         if not approximate:
             method_names =[r"$\widehat{R}_{\frac{MC}{MC}}$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_c}, \widehat{\beta_c})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_g}, \widehat{\beta_g})$", r"$\widehat{R}_{\frac{CV}{CV}}(\widehat{\alpha_o}, \widehat{\beta_o})$"]
@@ -53,7 +53,7 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
         rvr += [(var_mc_mc-np.var(val))/var_mc_mc]
     formatted_rvr = [f"{float(value_rvr) * 100:.1f}%" for value_rvr in rvr]
 
-    plt.figure(figsize=(5, 7) if include_CV_MC else (5, 6), dpi=1200)
+    plt.figure(figsize=(7, 5) if include_CV_MC else (5, 6), dpi=1200)
     ax = sns.boxplot(x="Method", y="Value", data=results, medianprops=dict(color="black", linewidth=1))
     for patch in ax.patches:
         patch.set_facecolor("lightsteelblue")
