@@ -1,6 +1,8 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
+import os
+plt.set_loglevel("ERROR")
 
 
 def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
@@ -70,4 +72,6 @@ def plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti,
     plt.ylabel("estimations")
     handles, labels = ax.get_legend_handles_labels()
     plt.legend(handles, labels, loc='upper right')
-    plt.savefig(save_as, bbox_inches = 'tight')
+    os.makedirs("results", exist_ok=True) # create folder results if necessary
+    plt.savefig(os.path.join("results", f"{save_as}.png"), bbox_inches = 'tight') # save as png for quick preview
+    plt.savefig(os.path.join("results", f"{save_as}.eps"), bbox_inches = 'tight') # save as eps for vector format

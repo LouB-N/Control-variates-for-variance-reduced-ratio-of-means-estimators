@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 from src.estimators import MC_MC_estimator, CV_CV_estimator
 from src.plot import plot
 from src.ellipse_condition import ellipse_condition
+import os
+plt.set_loglevel("ERROR")
 
 
 def create_variable_strut_tot(n):  
@@ -73,12 +75,12 @@ for i in range(1000):
     est_opti.append(est_o); alpha_opti.append(alpha_o); beta_opti.append(beta_o)
 
 # to plot
-plot(np.mean(dataset["strut mass HF"]), np.mean(dataset["total mass HF"]), est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"aircraft_n_{n}.eps", approximate=True)
+plot(np.mean(dataset["strut mass HF"]), np.mean(dataset["total mass HF"]), est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"aircraft_n_{n}", approximate=True)
 
 # Ellipse condition
 ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
                 mean_A, mean_C, cov_matrix[1, 1], cov_matrix[3, 3], cov_matrix[0, 1], cov_matrix[0, 3], cov_matrix[1, 2], cov_matrix[1, 3], cov_matrix[2, 3],
-                save_as=f"ellipse_aircraft_n_{n}.eps", est=True)
+                save_as=f"ellipse_aircraft_n_{n}", est=True)
 
 
 # scatter plots
@@ -100,4 +102,8 @@ plt.scatter(dataset["total mass LF"], dataset["total mass HF"], s=0.6)
 plt.xlabel("Total mass LF (D)")
 plt.ylabel("Total mass HF (C)")
 plt.tight_layout(pad=1.0)
-plt.savefig("data_aircraft.eps", bbox_inches='tight')
+os.makedirs("results", exist_ok=True) # create folder results if necessary
+plt.savefig("results/data_aircraft.eps", bbox_inches='tight') # vector format
+plt.savefig("results/data_aircraft.png", bbox_inches='tight') # for quick preview
+
+print(f"Experiment completed successfully! Results have been saved to the 'results/' folder.")

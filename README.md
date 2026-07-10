@@ -3,9 +3,32 @@ This repository contains the Python code used for the simulations in the paper:
 
 > **Control variates for variance-reduced ratio of means estimators**  
 
-> Louison Bocquet--Nouaille, Jérôme Morio, Benjamin Bobbia - 2025  
+> Louison Bocquet--Nouaille, Jérôme Morio, Benjamin Bobbia 
 
 > [https://arxiv.org/abs/2510.13504](https://arxiv.org/abs/2510.13504)
+
+
+
+## Setup Virtual Environment (Optional)
+It is recommended to use a virtual environment to isolate project dependencies.
+
+> **Note:** These commands are suited for Windows.
+
+To create a virtual environment named "env":
+```bash
+python -m venv env
+```
+
+To activate the virtual environment:
+```bash
+.\env\Scripts\activate
+```
+
+To deactivate the virtual environment:
+```bash
+deactivate
+```
+
 
 
 ## Requirements
@@ -21,14 +44,24 @@ pip install -r requirements.txt
 
 ## Run code
 
-From the main folder, run simulation experiments with:
-```bash
-python -m src.experiment
-```
-or run the application on electromagnetic data with:
-```bash
-python -m src.applications.electromagnetic
-```
+Execute these commands from the main project folder:
+
+* **Run simulation experiments:**
+    ```bash
+    python -m src.experiment
+    ```
+
+* **Run the application on aircraft design data:**
+    ```bash
+    python -m src.applications.aircraft
+    ```
+
+* **Run the application on electromagnetic data:**
+    ```bash
+    python -m src.applications.electromagnetic
+    ```
+
+The results will be saved in the `results` directory as `.png` (for quick preview) and `.eps` (as vector format).
 
 
 

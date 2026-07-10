@@ -2,3 +2,5 @@
 *\__pycache__
 *.eps
 *.jpg
+\results
+\env

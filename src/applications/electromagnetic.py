@@ -9,6 +9,9 @@ from src.estimators import MC_MC_estimator, CV_CV_estimator
 from src.plot import plot
 from src.ellipse_condition import ellipse_condition
 from matplotlib.ticker import FuncFormatter
+import os
+plt.set_loglevel("ERROR")
+
 
 def to_percent(y, _):
     return f"{100 * y:.0f}%"
@@ -56,7 +59,9 @@ plt.figure(figsize=(6,3), dpi=1200)
 plt.scatter(dataset["LF"][:n_tot], dataset["HF"][:n_tot])
 plt.xlabel("data LF")
 plt.ylabel("data HF")
-plt.savefig("data_electromag.eps", bbox_inches = 'tight')
+os.makedirs("results", exist_ok=True) # create folder results if necessary
+plt.savefig("data_electromag.png", bbox_inches = 'tight') # for quick preview
+plt.savefig("data_electromag.eps", bbox_inches = 'tight') #vector format
 
 
 # compute superquantiles
@@ -109,44 +114,11 @@ for quantile_order in quantile_orders :
     rvr_optimal.append((var_mc_mc-np.var(est_opti))/var_mc_mc)
 
     # boxplot for one quantile order
-    plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"electromag_sigma_{quantile_order}.eps")
+    plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, save_as=f"electromag_sigma_{quantile_order}")
 
     # Ellipse condition for one quantile order
     ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
                   mean_A, mean_C, cov_matrix[1, 1], cov_matrix[3, 3], cov_matrix[0, 1], cov_matrix[0, 3], cov_matrix[1, 2], cov_matrix[1, 3], cov_matrix[2, 3],
-                  save_as=f"ellipse_electromag_sigma_{quantile_order}.eps", est=True)
+                  save_as=f"ellipse_electromag_sigma_{quantile_order}", est=True)
 
-
-# Plots when studying many levels of CVaR
-
-# # colors for plots
-# myblue   = (53/255, 107/255, 189/255)
-# mygreen  = (47/255, 122/255, 50/255)
-# mypurple = (120/255, 80/255, 200/255)
-# myorange = (196/255, 67/255, 18/255)
-
-# # plot RVR
-# plt.figure(figsize=(5,4), dpi=1200)
-# plt.plot(quantile_orders, rvr_classical, color=myblue, label=r"$\widehat{R}_{\frac{ACV}{ACV}}(\alpha_c, \beta_c)$", linestyle='solid', marker='D')
-# plt.plot(quantile_orders, rvr_gordon, color=mygreen, label=r"$\widehat{R}_{\frac{ACV}{ACV}}(\alpha_g, \beta_g)$", linestyle='dotted', marker='s')
-# plt.plot(quantile_orders, rvr_optimal, color=myorange, label=r"$\widehat{R}_{\frac{ACV}{ACV}}(\alpha_o, \beta_o)$", linestyle='dashed', marker='o')
-# plt.axhline(y=0, color='grey', linestyle=(0, (1,10)), linewidth=1)
-# plt.xlabel(r"$\sigma$")
-# plt.ylabel("RVR")
-# plt.gca().yaxis.set_major_formatter(FuncFormatter(to_percent))
-# plt.legend(loc="lower left")
-# plt.savefig("electromag_RVR.eps", bbox_inches = 'tight')
-
-# for sigma, rvr in zip(quantile_orders, rvr_optimal):
-#     print(f"RVR with optimal coefficients, sigma={sigma}, RVR={rvr}")
-
-# # plot cVaR estimates
-# plt.figure(figsize=(5,4))
-# plt.plot(quantile_orders, mean_est_monte_carlo, color="black", label=r"$\widehat{R}_{\frac{MC}{MC}}$", linestyle='dashdot', marker='P')
-# plt.plot(quantile_orders, mean_est_classical, color=myblue, label=r"$\widehat{R}_{\frac{ACV}{ACV}}(\alpha_c, \beta_c)$", linestyle='solid', marker='D')
-# plt.plot(quantile_orders, mean_est_gordon, color=mygreen, label=r"$\widehat{R}_{\frac{ACV}{ACV}}(\alpha_g, \beta_g)$", linestyle='dotted', marker='s')
-# plt.plot(quantile_orders, mean_est_opti, color=myorange, label=r"$\widehat{R}_{\frac{ACV}{ACV}}(\alpha_o, \beta_o)$", linestyle='dashed', marker='o')
-# plt.legend(loc="upper left")
-# plt.xlabel(r"$\sigma$")
-# plt.ylabel("estimated cVaR")
-# plt.savefig("electromag_estimates.eps", bbox_inches = 'tight')
+print(f"Experiment completed successfully! Results have been saved to the 'results/' folder.")

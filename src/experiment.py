@@ -7,7 +7,8 @@ from src.estimators import MC_MC_estimator, CV_MC_estimator, CV_CV_estimator
 from src.plot import plot
 from src.ellipse_condition import ellipse_condition
 
-n = 10
+
+n = 100
 mean_A, mean_B, mean_C, mean_D = 50, 20, 10, 100 # corr(B,D) neq 1
 var_A, var_B, var_C, var_D = 1, 1, 1, 1 # so that covariances=correlations, simplifies the study
 
@@ -79,19 +80,24 @@ for i in range(10000):
 
 # plots
 plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, include_CV_MC=False,
-     save_as=experiment+f"_n_{n}.eps")
+     save_as=experiment+f"_n_{n}")
 plot(mean_A, mean_C, est_monte_carlo, est_classical, est_gordon, est_opti, est_cv_mc_opti, include_CV_MC=True,
-     save_as=experiment+f"_n_{n}_cv_mc.eps")
+     save_as=experiment+f"_n_{n}_cv_mc")
 
 
 # Relative Approximation Error
 var_approx = np.mean(var_approx) # Average approximation
 var_empirical = np.var(est_monte_carlo) # Empirical variance
 rel_error = np.abs(var_empirical - np.mean(var_approx)) / var_empirical 
-print(f"Relative Approximation Error on the variance of the MC/MC estimator: {rel_error*100:.4}%")
+print(f"Relative Approximation Error on the variance of the MC/MC estimator: {rel_error*100:.4}% (n={n}).")
 
 
 # Ellipse condition
 ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
                   mean_A, mean_C, var_B, var_D, cov_A_B, cov_A_D, cov_B_C, cov_B_D, cov_C_D,
-                  save_as="ellipse_"+experiment+f"_n_{n}.eps")
+                  save_as="ellipse_"+experiment+f"_n_{n}")
+ellipse_condition(np.mean(alpha_classical), np.mean(beta_classical), np.mean(alpha_gordon), np.mean(beta_gordon), np.mean(alpha_opti), np.mean(beta_opti),
+                  mean_A, mean_C, var_B, var_D, cov_A_B, cov_A_D, cov_B_C, cov_B_D, cov_C_D,
+                  save_as="ellipse_"+experiment+f"_n_{n}_cv_mc", alpha_hat_cv_mc=np.mean(alpha_cv_mc_opti))
+
+print(f"Experiment completed successfully! Results have been saved to the 'results/' folder.")
